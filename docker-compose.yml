@@ -1,0 +1,43 @@
+# Local development: the app plus a Postgres it talks to. This mirrors, in
+# miniature, what App Service and AKS give you in Azure — a container and a
+# managed database. Bring it up with:
+#
+#   docker compose up --build
+#
+# Then prove the app is stateless (the lesson AKS depends on) by scaling it and
+# checking a cart survives across instances:
+#
+#   docker compose up --build --scale app=2
+#
+# The cart lives in Postgres, so it does not matter which replica answers.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: retail
+      POSTGRES_PASSWORD: retail
+      POSTGRES_DB: retail
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retail"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    environment:
+      # One connection string. In Azure this comes from a Key Vault reference,
+      # not a literal — see docs/DEPLOY.md.
+      DATABASE_URL: postgresql://retail:retail@db:5432/retail
+      PORT: 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

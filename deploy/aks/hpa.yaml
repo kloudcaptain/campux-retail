@@ -1,0 +1,27 @@
+# The HorizontalPodAutoscaler — the headline AKS moment. It watches CPU across
+# the Deployment's pods and adds replicas when they get busy. It only works
+# because the Deployment sets a CPU *request* (see deployment.yaml); the target
+# below is a percentage of that request.
+#
+# See it move:
+#   kubectl -n campux-retail get hpa -w
+#   # drive load at the ingress, watch replicas climb from 2 toward 10
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: campux-retail
+  namespace: campux-retail
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: campux-retail
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60

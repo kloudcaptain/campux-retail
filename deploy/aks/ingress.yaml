@@ -1,0 +1,23 @@
+# Exposes the Service to the internet through an ingress controller. This assumes
+# the NGINX ingress controller is installed on the cluster (a one-line helm
+# install, or the AKS "application routing" add-on). Point the host at the
+# controller's public IP, or drop the host line to serve on the IP directly.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: campux-retail
+  namespace: campux-retail
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: campux-retail
+                port:
+                  number: 80

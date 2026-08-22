@@ -1,0 +1,10 @@
+# Keep these LF so they behave on Linux runners and inside the container,
+# regardless of who edited them or on what OS.
+*.sh     text eol=lf
+*.py     text eol=lf
+*.yaml   text eol=lf
+*.yml    text eol=lf
+*.bicep  text eol=lf
+*.json   text eol=lf
+*.sql    text eol=lf
+Dockerfile text eol=lf

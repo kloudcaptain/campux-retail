@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local env
+.env
+
+# Filled-in secrets — never commit these
+deploy/aks/secret.yaml
+deploy/app-service/main.parameters.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Terraform (for deploy/ later)
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl

@@ -1,0 +1,53 @@
+name: ci
+
+# Build the image and run the API tests against a real Postgres on every push
+# and PR. The tests exercise the actual cart and checkout paths, so a green run
+# means the app genuinely works end to end, not just that it imports.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: tests + image build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: retail
+          POSTGRES_PASSWORD: retail
+          POSTGRES_DB: retail
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U retail"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run tests
+        env:
+          DATABASE_URL: postgresql://retail:retail@localhost:5432/retail
+        run: pytest -q
+
+      - name: Build the container image
+        run: docker build -t campux-retail:ci .
+
+  # Deploy is intentionally left as a manual/opt-in step for the course, not wired
+  # to run automatically. When you are ready, authenticate with OIDC (no secrets),
+  # push the image to ACR, and either deploy the Bicep (App Service) or apply the
+  # manifests (AKS). See docs/DEPLOY.md.

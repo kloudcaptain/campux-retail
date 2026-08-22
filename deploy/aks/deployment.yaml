@@ -1,0 +1,59 @@
+# The Deployment. Three things here are not optional if you want the AKS lesson
+# to work:
+#   1. resources.requests.cpu  — the HorizontalPodAutoscaler scales on CPU as a
+#      percentage of the request. With no request, the HPA has nothing to divide
+#      by and will sit at one replica forever.
+#   2. livenessProbe on /healthz  — restarts a wedged process.
+#   3. readinessProbe on /readyz  — pulls a pod out of the Service until it can
+#      actually reach the database, so a rollout or a DB blip never serves errors.
+#
+# The image and the database connection come from outside this file: the image is
+# set by the pipeline (or `kubectl set image`), and DATABASE_URL comes from a
+# Secret. Nothing platform-specific is baked in — the same container runs here and
+# on App Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: campux-retail
+  namespace: campux-retail
+  labels: { app: campux-retail }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: campux-retail }
+  template:
+    metadata:
+      labels: { app: campux-retail }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: app
+          # Replaced by the pipeline: <acr>.azurecr.io/campux-retail:<tag>
+          image: REPLACE_WITH_ACR/campux-retail:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PORT
+              value: "8000"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: campux-retail-secrets
+                  key: database-url
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10

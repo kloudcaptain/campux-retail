@@ -1,0 +1,15 @@
+# A ClusterIP Service in front of the pods. It load-balances across every ready
+# replica — which is exactly why the app has to be stateless. A cart added
+# through one pod must be readable through the next, and it is, because the cart
+# lives in Postgres, not in a pod.
+apiVersion: v1
+kind: Service
+metadata:
+  name: campux-retail
+  namespace: campux-retail
+spec:
+  type: ClusterIP
+  selector: { app: campux-retail }
+  ports:
+    - port: 80
+      targetPort: 8000
