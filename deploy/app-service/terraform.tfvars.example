@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (gitignored) and fill in a real password.
+name_prefix       = "campuxretail"
+location          = "eastus"
+pg_admin_login    = "retailadmin"
+pg_admin_password = "REPLACE_WITH_A_STRONG_PASSWORD"
+# After first apply, build and push the image, then set:
+# container_image = "campux-retail:v1"
