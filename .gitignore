@@ -11,6 +11,7 @@ venv/
 deploy/aks/secret.yaml
 deploy/app-service/main.parameters.json
 deploy/app-service/terraform.tfvars
+deploy/aks/terraform/terraform.tfvars
 
 # Editors / OS
 .vscode/

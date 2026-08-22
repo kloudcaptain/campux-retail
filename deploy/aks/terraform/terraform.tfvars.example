@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars (gitignored) and fill in a real password.
+name_prefix       = "campuxretail"
+location          = "eastus"
+pg_admin_login    = "retailadmin"
+pg_admin_password = "REPLACE_WITH_A_STRONG_PASSWORD"
+
+# Required if you land on a Keel landing zone — its policy denies untagged
+# resources and only permits allowed regions.
+tags = {
+  env        = "dev"
+  owner      = "cloud-team"
+  costCenter = "training"
+}

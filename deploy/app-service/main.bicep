@@ -33,6 +33,13 @@ param pgAdminLogin string = 'retailadmin'
 @secure()
 param pgAdminPassword string
 
+@description('Tags applied to every resource. env/owner/costCenter are required if you land on a Keel landing zone — its policy denies untagged resources.')
+param tags object = {
+  env: 'dev'
+  owner: 'cloud-team'
+  costCenter: 'training'
+}
+
 var acrName = toLower('${namePrefix}acr')
 var pgName = toLower('${namePrefix}-pg')
 var kvName = toLower('${namePrefix}-kv')
@@ -44,6 +51,7 @@ var connString = 'postgresql://${pgAdminLogin}:${pgAdminPassword}@${pgName}.post
 resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   name: '${namePrefix}-logs'
   location: location
+  tags: tags
   properties: {
     sku: { name: 'PerGB2018' }
     retentionInDays: 30
@@ -53,6 +61,7 @@ resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
 resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
   name: '${namePrefix}-ai'
   location: location
+  tags: tags
   kind: 'web'
   properties: {
     Application_Type: 'web'
@@ -65,6 +74,7 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
 resource acr 'Microsoft.ContainerRegistry/registries@2023-11-01-preview' = {
   name: acrName
   location: location
+  tags: tags
   sku: { name: 'Basic' }
   properties: {
     adminUserEnabled: false // pull with managed identity, not a shared admin password
@@ -76,6 +86,7 @@ resource acr 'Microsoft.ContainerRegistry/registries@2023-11-01-preview' = {
 resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2023-06-01-preview' = {
   name: pgName
   location: location
+  tags: tags
   sku: { name: 'Standard_B1ms', tier: 'Burstable' }
   properties: {
     version: '16'
@@ -109,6 +120,7 @@ resource pgAllowAzure 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' = {
   name: kvName
   location: location
+  tags: tags
   properties: {
     sku: { family: 'A', name: 'standard' }
     tenantId: subscription().tenantId
@@ -129,6 +141,7 @@ resource dbUrlSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
 resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
   name: '${namePrefix}-plan'
   location: location
+  tags: tags
   sku: { name: 'B1', tier: 'Basic' }
   kind: 'linux'
   properties: { reserved: true }
@@ -137,6 +150,7 @@ resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
 resource web 'Microsoft.Web/sites@2023-12-01' = {
   name: '${namePrefix}-web'
   location: location
+  tags: tags
   kind: 'app,linux,container'
   identity: { type: 'SystemAssigned' }
   properties: {

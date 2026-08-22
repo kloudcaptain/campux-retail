@@ -15,3 +15,20 @@ cluster that has an ingress controller.
 
 Set the image in `deployment.yaml` first (replace `REPLACE_WITH_ACR`). Full steps
 are in [`../../docs/DEPLOY.md`](../../docs/DEPLOY.md).
+
+## Provisioning the cluster (Terraform)
+
+The manifests above deploy the *workload*; they assume a cluster already exists.
+[`terraform/`](terraform/) stands up that cluster infrastructure as code — the
+AKS cluster, a registry it pulls from with the kubelet's managed identity, a Log
+Analytics workspace, and the Postgres and Key Vault the app needs. Every resource
+is tagged so it lands cleanly on a Keel landing zone.
+
+```bash
+cd terraform
+cp terraform.tfvars.example terraform.tfvars   # set a real password
+terraform init && terraform apply
+az aks get-credentials -g "$(terraform output -raw resource_group)" \
+  -n "$(terraform output -raw cluster_name)"
+# then apply the manifests in the parent folder
+```

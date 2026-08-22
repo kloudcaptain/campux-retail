@@ -104,3 +104,6 @@ enforces by policy:
 
 Do these in order, verifying at each step, exactly the way Keel moves a guardrail
 from `Audit` to `Deny` only once you have confirmed nothing breaks.
+
+The full overlay — deploying this workload into a Keel-governed subscription and
+passing every guardrail — is its own guide: [`LAND-ON-KEEL.md`](LAND-ON-KEEL.md).

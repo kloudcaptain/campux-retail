@@ -40,3 +40,13 @@ variable "pg_admin_password" {
   description = "Postgres administrator password."
   sensitive   = true
 }
+
+variable "tags" {
+  type        = map(string)
+  description = "Tags applied to every resource. env/owner/costCenter are required if you land on a Keel landing zone — its policy denies untagged resources."
+  default = {
+    env        = "dev"
+    owner      = "cloud-team"
+    costCenter = "training"
+  }
+}

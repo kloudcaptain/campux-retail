@@ -19,6 +19,7 @@ data "azurerm_client_config" "current" {}
 resource "azurerm_resource_group" "rg" {
   name     = var.resource_group_name
   location = var.location
+  tags     = var.tags
 }
 
 # --- observability --------------------------------------------------------------
@@ -29,6 +30,7 @@ resource "azurerm_log_analytics_workspace" "logs" {
   resource_group_name = azurerm_resource_group.rg.name
   sku                 = "PerGB2018"
   retention_in_days   = 30
+  tags                = var.tags
 }
 
 resource "azurerm_application_insights" "ai" {
@@ -37,6 +39,7 @@ resource "azurerm_application_insights" "ai" {
   resource_group_name = azurerm_resource_group.rg.name
   workspace_id        = azurerm_log_analytics_workspace.logs.id
   application_type    = "web"
+  tags                = var.tags
 }
 
 # --- container registry ---------------------------------------------------------
@@ -47,6 +50,7 @@ resource "azurerm_container_registry" "acr" {
   resource_group_name = azurerm_resource_group.rg.name
   sku                 = "Basic"
   admin_enabled       = false # pull with managed identity, not a shared password
+  tags                = var.tags
 }
 
 # --- database -------------------------------------------------------------------
@@ -63,6 +67,7 @@ resource "azurerm_postgresql_flexible_server" "pg" {
   backup_retention_days         = 7
   public_network_access_enabled = true # first-run simplicity; private endpoint is the upgrade
   zone                          = "1"
+  tags                          = var.tags
 }
 
 resource "azurerm_postgresql_flexible_server_database" "db" {
@@ -88,6 +93,7 @@ resource "azurerm_key_vault" "kv" {
   tenant_id                  = data.azurerm_client_config.current.tenant_id
   sku_name                   = "standard"
   rbac_authorization_enabled = true # grant access with roles, not access policies
+  tags                       = var.tags
 }
 
 # The principal running Terraform needs to write this secret. With RBAC on the
@@ -106,6 +112,7 @@ resource "azurerm_service_plan" "plan" {
   resource_group_name = azurerm_resource_group.rg.name
   os_type             = "Linux"
   sku_name            = "B1"
+  tags                = var.tags
 }
 
 resource "azurerm_linux_web_app" "web" {
@@ -114,6 +121,7 @@ resource "azurerm_linux_web_app" "web" {
   resource_group_name = azurerm_resource_group.rg.name
   service_plan_id     = azurerm_service_plan.plan.id
   https_only          = true
+  tags                = var.tags
 
   identity {
     type = "SystemAssigned"
