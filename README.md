@@ -85,6 +85,16 @@ AKS — is documented in `docs/DEPLOY.md`, and mirrors the posture of
 [Keel](https://github.com/kloudcaptain/keel), the landing zone this can deploy
 onto.
 
+## Related reading
+
+Campux Retail is the capstone of the [CAMPUX Cloud Engineering Bootcamp](https://www.campuxlearn.com). To understand the two deployment paths it ships on:
+
+- [Container Apps vs AKS vs App Service](https://www.campuxlearn.com/blog-container-apps-vs-aks-vs-app-service) — choosing the runtime
+- [What is Azure App Service?](https://www.campuxlearn.com/blog-what-is-azure-app-service) — the PaaS path
+- [Azure Kubernetes Service explained](https://www.campuxlearn.com/blog-azure-kubernetes-service-explained) — the orchestration path
+- [Free AZ-104 / AZ-305 exam practice](https://www.campuxlearn.com/exam-practice) — the certs this maps to
+
+
 ## Licence
 
 MIT — see [`LICENSE`](LICENSE).
